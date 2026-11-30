@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLICK to Remember!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- RiTa v3: tokenizing, part-of-speech tagging, generative grammar -->
+  <script src="https://unpkg.com/rita@3.2.16/dist/rita.min.js"></script>
+</head>
+<body>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      ★ ONE CLICK is all it takes! ★ 100% of memories serviced! ★ Nothing is stored, EVER! ★ Now optimized for sharing! ★ Remember MORE in LESS time! ★ Trusted by people leaving New York since today! ★
+      ★ ONE CLICK is all it takes! ★ 100% of memories serviced! ★ Nothing is stored, EVER! ★ Now optimized for sharing! ★ Remember MORE in LESS time! ★ Trusted by people leaving New York since today! ★
+    </div>
+  </div>
+
+  <main>
+
+    <!-- 1. LANDING ------------------------------------------------------ -->
+    <section id="landing" class="screen active">
+      <div class="cover">
+        <!-- the statue with a text ring spinning around her:
+             back half of the ring passes behind her, front half in front -->
+        <div class="liberty" id="liberty" aria-hidden="true">
+          <div class="burst">FREE!</div>
+          <div class="ring-stage back"><div class="ring" data-ring></div></div>
+          <img class="statue" src="img/liberty.png" alt="">
+          <div class="ring-stage front"><div class="ring" data-ring></div></div>
+        </div>
+
+        <div class="cover-text">
+          <h1>LEAVING NEW YORK?</h1>
+          <p class="sub">We'll take care of your memories!</p>
+          <p class="pitch">
+            Packing is hard. Remembering is <em>harder</em>.<br>
+            <span class="oneline">Let our <b>One-Click Memory Service&trade;</b> do it for you, before you go!</span>
+          </p>
+          <ul class="perks">
+            <li>✔ Remember <u>MORE</u> than really happened!</li>
+            <li>✔ Remember it <u>FOREVER</u>, in fewer words!</li>
+            <li>✔ Make it <u>RELATABLE</u> for everyone!</li>
+          </ul>
+          <button class="click big" data-go="write"><span>CLICK</span> to get started!</button>
+          <p class="fine">No sign-up. No login. No database. We promise.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GUIDED WRITING ------------------------------------------------ -->
+    <section id="write" class="screen">
+      <h2>Step 1 of 3: Tell us ONE memory!</h2>
+      <p class="sub small">Just fill in the blanks. Be specific! The more personal, the more we can do for you!</p>
+
+      <form id="blanks" class="blanks" autocomplete="off">
+        <label class="blank">
+          <span class="lead">It was</span>
+          <input id="b-when" type="text" placeholder="when? a season, a year, a night">
+        </label>
+        <label class="blank">
+          <span class="lead">I was at</span>
+          <input id="b-where" type="text" placeholder="where? use the real name">
+        </label>
+        <label class="blank">
+          <input id="b-who" type="text" placeholder="who was there? (or leave empty)">
+          <span class="lead">was there.</span>
+        </label>
+        <label class="blank">
+          <span class="lead">I still remember</span>
+          <input id="b-notice" type="text" placeholder="one small thing only you noticed">
+        </label>
+        <label class="blank">
+          <span class="lead">My body felt</span>
+          <input id="b-body" type="text" placeholder="what did your body feel?">
+        </label>
+        <p id="write-error" class="error" role="alert"></p>
+        <button type="submit" class="click big"><span>CLICK</span> to continue!</button>
+      </form>
+    </section>
+
+    <!-- 3. CHECK -------------------------------------------------------- -->
+    <section id="check" class="screen">
+      <h2>Step 2 of 3: Is this your memory?</h2>
+      <p class="sub small">We put your blanks together! Fix anything you like. This is the last time it will be <em>exactly</em> yours.</p>
+      <textarea id="memory-edit" rows="6" spellcheck="true"></textarea>
+      <p id="check-error" class="error" role="alert"></p>
+      <div class="row">
+        <button class="click" data-go="write"><span>CLICK</span> to go back!</button>
+        <button id="confirm" class="click big"><span>CLICK</span> to confirm my memory!</button>
+      </div>
+    </section>
+
+    <!-- 4. SERVICE ------------------------------------------------------ -->
+    <section id="service" class="screen">
+      <h2>Step 3 of 3: Choose your service!</h2>
+      <div class="original">
+        <div class="tag">YOUR ORIGINAL MEMORY</div>
+        <p id="original-text"></p>
+      </div>
+
+      <div class="columns">
+        <article class="col" id="col-more">
+          <button class="click" id="btn-more"><span>CLICK</span> to remember more!</button>
+          <p class="hint">Fills in the details you forgot!</p>
+          <div class="count">clicked <b id="n-more">0</b> times</div>
+          <div class="memory" id="out-more" aria-live="polite"></div>
+          <p class="status" id="st-more"></p>
+        </article>
+
+        <article class="col" id="col-forever">
+          <button class="click" id="btn-forever"><span>CLICK</span> to remember forever!</button>
+          <p class="hint">Keeps only what matters most!</p>
+          <div class="count">clicked <b id="n-forever">0</b> times</div>
+          <div class="memory" id="out-forever" aria-live="polite"></div>
+          <p class="status" id="st-forever"></p>
+        </article>
+
+        <article class="col" id="col-relatable">
+          <button class="click" id="btn-relatable"><span>CLICK</span> to make it relatable!</button>
+          <p class="hint">So everyone can see themselves in it!</p>
+          <div class="count">clicked <b id="n-relatable">0</b> times</div>
+          <div class="memory" id="out-relatable" aria-live="polite"></div>
+          <p class="status" id="st-relatable"></p>
+        </article>
+      </div>
+
+      <div class="row center">
+        <button id="checkout" class="click big"><span>CLICK</span> to check out!</button>
+      </div>
+    </section>
+
+    <!-- 5. SERVICE RECORD ----------------------------------------------- -->
+    <section id="record" class="screen">
+      <div class="print-stage" id="print-stage">
+        <button id="sound" class="sound-toggle no-print" aria-pressed="true">♪ SOUND: ON</button>
+        <!-- printer + paper, scaled together so both fit on one screen -->
+        <div class="machine" id="machine">
+          <div class="paper-window" id="paper-window" tabindex="0" aria-label="Your service record">
+            <div class="receipt" id="receipt"></div>
+          </div>
+          <div class="printer no-print" aria-hidden="true">
+            <div class="p-back"></div>
+            <div class="p-front">
+              <div class="p-slot"></div>
+              <div class="p-screen" id="p-screen">READY</div>
+              <div class="p-button">OFF/ON</div>
+              <div class="p-brand">ONE-CLICK<br>MEMORY SERVICE&trade;</div>
+              <div class="p-light"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="record-actions no-print" id="record-actions">
+        <button class="click big" id="tear" hidden><span>CLICK</span> to tear it off!</button>
+        <p class="scroll-hint" id="scroll-hint" hidden>Scroll the receipt to read all of it!</p>
+        <div class="row center" id="record-buttons" hidden>
+          <button class="click" id="print"><span>CLICK</span> to print!</button>
+          <button class="click" id="download"><span>CLICK</span> to download!</button>
+          <button class="click" id="restart"><span>CLICK</span> to forget everything!</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print">
+    <span id="engine-status" class="engine">○ checking memory engine…</span>
+    <span>One-Click Memory Service&trade; · Nothing was stored.</span>
+  </footer>
+
+  <!-- Three.js for the 3D souvenirs on the service record -->
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+  <script src="receipt3d.js"></script>
+  <!-- souvenir icons chosen from the words of the memory -->
+  <script src="souvenir-catalog.js"></script>
+  <script src="souvenirs.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
