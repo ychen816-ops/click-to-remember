@@ -195,10 +195,14 @@ And at the bottom: *Nothing was stored. Close this page and it is gone. Thank yo
 **[Do]** Leave the receipt on the screen.
 
 **Say:**
-"Our brief asked a question: if a language model can write a convincing love letter, what makes that letter meaningful?
-In my project, the AI can make a memory longer, shorter, or more beautiful. But it can never make it more *true*.
-The only part that means something is the rough, specific original at the top, the part only my friend could have written.
-And that is why this is a gift and not a product. I give it to a friend who is leaving, I sit with them while they use it, and they take the paper home.
+"So why did I make this as a gift for people leaving New York?
+Because I am one of them. When you leave a city, you get scared of forgetting it. So we take thousands of photos, and our phones promise to save everything forever.
+But this project shows what really happens. Our memories change anyway. We add things, we lose things, and slowly our New York becomes everyone's New York.
+I can't stop that. Nobody can. But I can give my friends something honest.
+The AI can make their memory longer, shorter, or prettier. What it can't do is write the first version, the one at the top of the receipt, in their own words.
+That is the only part that is really theirs.
+And the best part is not the website. It is the moment of giving it. I sit with a friend before they leave, they tell me one small memory, we watch it change together, and they take the paper home.
+Maybe one day they will forget the cafe. But they will remember that someone sat with them and asked.
 Thank you."
 
 ---
