@@ -134,21 +134,21 @@ Two words. This is what 'forever' really looks like. A memory wears down to one 
 **[Do]** Click **"CLICK to make it relatable!"** once.
 
 **Say:**
-"The third button makes my memory relatable.
-The AI finds the most personal detail. It always starts with names. Ruby's cafe is crossed out, and now it says *(read it)*, something like 'the kind of cafe you see in every movie'."
+"The third button makes my memory *relatable*. That means: easy for everyone to share.
+It finds my personal details and swaps them for things everyone says about New York.
+Ruby's cafe, my real cafe, is crossed out. Now it is *(read it)*, something like 'the kind of cafe you see in every movie'."
 
 **[Do]** Click again.
 
 **Say:**
-"Milly is crossed out too. Now she is just *a good friend*."
+"Milly, my real friend, is crossed out. Now she is just *a good friend*. Anyone could have a good friend."
 
 **[Do]** Keep clicking until the button says **"Your memory is now fully relatable!"**
 
 **Say:**
-"The time, the smell, my body. One by one, each real detail becomes a New York cliché of the same kind. Sunny stays sunny, coffee stays coffee, but nothing is mine anymore.
-At the end it adds: *(read the ending)*, for example 'Only in New York.'
-'Relatable' is the word social media uses for 'everyone can see themselves in it'. Here, it means erasing everything that made the memory mine.
-And you can still see all the crossed-out words. The memory is covered layer by layer."
+"Click by click, my memory turns into a postcard. It sounds nice, and anyone could say it. But it is not mine anymore.
+At the end it even adds: *(read the ending)*, for example 'Only in New York.'
+My real words are still there, crossed out. You can see what I lost."
 
 ---
 
