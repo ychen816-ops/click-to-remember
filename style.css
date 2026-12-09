@@ -1,7 +1,7 @@
 /* CLICK to Remember! — early-web, over-eager, slightly cheap. */
 
 :root {
-  --paper: #fffdf0;
+  --paper: #ffffff;
   --ink: #111;
   --link: #0000ee;
   --visited: #551a8b;
@@ -357,6 +357,8 @@ body.on-record { overflow: hidden; }
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
           mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
 }
+/* on a white page the torn paper needs an outline: the mask would cut a shadow on the paper itself */
+.print-stage.torn .machine { filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.25)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.10)); }
 .print-stage.gone .paper-window {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -364,7 +366,7 @@ body.on-record { overflow: hidden; }
   scrollbar-width: thin;
   scrollbar-color: #bbb transparent;
 }
-.paper-window { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.paper-window { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 6px 24px rgba(0, 0, 0, 0.08); }
 .printer {
   position: relative;
   width: 500px;
@@ -448,7 +450,7 @@ body.on-record { overflow: hidden; }
 /* ---------- the receipt ---------- */
 .receipt {
   --ink: #d8262f;
-  background: linear-gradient(#fff, #fbfaf6);
+  background: #ffffff;
   color: #121212;
   padding: 18px 26px 26px;
   font-family: "Space Mono", "Courier New", Courier, monospace;
@@ -543,7 +545,7 @@ footer {
   gap: 4px 16px;
   padding: 6px 16px;
   font: 12px Verdana, Arial, sans-serif;
-  background: #e8e4cc;
+  background: #ffffff;
   border-top: 1px solid var(--rule);
 }
 .engine.on { color: #007a00; }
@@ -563,5 +565,6 @@ footer {
   .machine { position: static; transform: none !important; width: auto; }
   .paper-window { max-height: none !important; height: auto !important; overflow: visible; margin: 0 auto; -webkit-mask: none !important; mask: none !important; filter: none !important; }
   .receipt { border: 1px dashed #999; }
+  .machine { filter: none !important; }
   .r-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
