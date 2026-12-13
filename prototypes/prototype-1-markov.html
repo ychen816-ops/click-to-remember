@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markov Memory</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Prototype 1 for CLICK to Remember!: same early-web look as the final site, on white. */
+:root {
+  --paper: #ffffff;
+  --ink: #141414;
+  --hot: #e00000;
+  --yellow: #fff200;
+  --link: #0000ee;
+  --mine: #141414;      /* words from your memory */
+  --theirs: #0000ee;    /* words that only exist in everyone's New York */
+  --muted: #5c5a50;
+  --display: "Anton", Impact, "Arial Black", sans-serif;
+  --body: "Times New Roman", Times, serif;
+  --mono: "Space Mono", "Courier New", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tag { display: inline-block; font: 700 11px var(--mono); letter-spacing: 2px; background: var(--ink); color: var(--paper); padding: 3px 8px; }
+h1 { font-family: var(--display); font-weight: 400; color: var(--hot); font-size: clamp(44px, 7vw, 80px); line-height: 1; margin: 12px 0 4px; text-shadow: 3px 3px 0 var(--yellow), 5px 5px 0 var(--ink); }
+.sub { font-style: italic; font-size: 21px; margin: 10px 0 4px; }
+.note { font: 12px/1.6 var(--mono); color: var(--muted); margin: 0 0 24px; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 40px 0 10px; letter-spacing: 0.5px; }
+h3 { font-size: 19px; margin: 18px 0 4px; }
+p { max-width: 68ch; }
+
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 760px) { .panel { grid-template-columns: 1fr; } }
+label { font: 700 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+textarea { width: 100%; font: 18px/1.5 var(--body); padding: 10px; border: 2px inset #ccc; background: #fff; color: var(--ink); }
+.controls { display: grid; gap: 14px; align-content: start; }
+input[type=range] { width: 100%; accent-color: var(--hot); }
+.row { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; }
+.row label { margin: 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-family: var(--body); font-size: 17px; }
+.value { font: 700 14px var(--mono); }
+.click { background: none; border: 0; padding: 2px 0; font: 26px var(--body); color: var(--link); text-decoration: underline; cursor: pointer; text-align: left; }
+.click b { letter-spacing: 1px; }
+.click:hover { background: var(--yellow); color: var(--hot); }
+.click:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px dotted var(--hot); outline-offset: 3px; }
+.small { font-size: 18px; }
+
+.legend { font: 12px var(--mono); color: var(--muted); }
+.legend .m { color: var(--mine); font-weight: 700; }
+.legend .t { color: var(--theirs); font-weight: 700; }
+.out { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.out li { border: 1px dashed #9a978a; padding: 12px 14px; font-size: 19px; }
+.out li .meta { display: block; font: 11px var(--mono); color: var(--muted); margin-bottom: 4px; }
+.out li.fresh { animation: pop 1.4s ease-out; }
+@keyframes pop { from { background: var(--yellow); } to { background: transparent; } }
+.w-theirs { color: var(--theirs); font-style: italic; }
+
+pre { background: #f5f5f2; border: 1px solid #e3e1d6; padding: 14px; overflow-x: auto; font: 13px/1.5 var(--mono); }
+.samples li { font-size: 17px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { border-bottom: 1px solid #e3e1d6; text-align: left; padding: 8px 10px 8px 0; vertical-align: top; }
+th { font: 700 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+.table-wrap { overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { .out li.fresh { animation: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">WEEK 12 · PROTOTYPE 1 OF 3 · MARKOV CHAIN</span>
+  <h1>CLICK to remember again!</h1>
+  <p class="sub">A Markov chain recalls your memory, mixed with everyone's New York.</p>
+  <p class="note">Prototype for <i>CLICK to Remember!</i> · Graduate Studio: Technology B · Late submission, made after Week 12 (December 2026).</p>
+
+  <section class="panel" aria-label="Try it">
+    <div>
+      <label for="memory">Your memory</label>
+      <textarea id="memory" rows="7">It was a sunny summer afternoon. I was at ruby's cafe. Milly was there. I still remember the smell of the coffee bean and the sandwich. My body felt relaxed and joyful.</textarea>
+    </div>
+    <div class="controls">
+      <div>
+        <label for="mix">Everyone's New York: <span class="value" id="mix-value">30%</span></label>
+        <input id="mix" type="range" min="0" max="100" step="10" value="30">
+      </div>
+      <div class="row" role="radiogroup" aria-label="Chain order">
+        <span class="legend">CHAIN ORDER</span>
+        <label><input type="radio" name="order" value="1" checked> 1 word</label>
+        <label><input type="radio" name="order" value="2"> 2 words</label>
+      </div>
+      <button class="click" id="go"><b>CLICK</b> to remember again!</button>
+      <button class="click small" id="clear"><b>CLICK</b> to forget all versions!</button>
+      <p class="legend"><span class="m">black</span> = a word you wrote · <span class="t">blue italic</span> = a word only everyone else's New York has</p>
+    </div>
+  </section>
+
+  <ul class="out" id="out" aria-live="polite"></ul>
+
+  <h2>How it works</h2>
+  <p>A Markov chain only knows which word tends to come after which. It has no idea what a cafe or a friend is. Here it learns from two texts:</p>
+  <ol>
+    <li><b>Your memory</b>, split into words and punctuation.</li>
+    <li><b>Everyone's New York</b>: a small collection of postcard and travel-caption sentences I wrote to sound like the shared, generic picture of the city (listed at the bottom).</li>
+  </ol>
+  <h3>Rules</h3>
+  <ul>
+    <li>Each click writes one new version with as many sentences as your memory has.</li>
+    <li>Every sentence starts with one of <i>your</i> sentence openings.</li>
+    <li>At each step the chain looks at the last word (or last two words). With the probability set by the slider it continues from everyone's New York, otherwise from your memory. If one source has no next word, it uses the other.</li>
+    <li>A sentence ends at a period, or after 22 words.</li>
+    <li>Words that appear in your memory are printed in black; words that only exist in the postcard text are blue.</li>
+  </ul>
+
+  <h2>Sample outputs</h2>
+  <p>Generated with this page from the ruby's cafe memory above. Your results will be different every time.</p>
+  <ul class="out samples" id="samples">
+    <li><span class="meta">0% everyone's New York · order 2</span><span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span><span>.</span> <span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>I</span> <span>still</span> <span>remember</span> <span>the</span> <span>smell</span> <span>of</span> <span>the</span> <span>coffee</span> <span>bean</span> <span>and</span> <span>the</span> <span>sandwich</span><span>.</span> <span>My</span> <span>body</span> <span>felt</span> <span>relaxed</span> <span>and</span> <span>joyful</span><span>.</span></li>
+    <li><span class="meta">0% everyone's New York · order 1</span><span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>It</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span><span>.</span> <span>My</span> <span>body</span> <span>felt</span> <span>relaxed</span> <span>and</span> <span>the</span> <span>coffee</span> <span>bean</span> <span>and</span> <span>the</span> <span>smell</span> <span>of</span> <span>the</span> <span>sandwich</span><span>.</span> <span>Milly</span> <span>was</span> <span>a</span> <span>sunny</span> <span>summer</span> <span>afternoon</span><span>.</span> <span>It</span> <span>was</span> <span>a</span> <span>sunny</span> <span>summer</span> <span>afternoon</span><span>.</span></li>
+    <li><span class="meta">30% everyone's New York · order 1</span><span>It</span> <span>was</span> <span class="w-theirs">just</span> <span class="w-theirs">another</span> <span class="w-theirs">day</span> <span class="w-theirs">in</span> <span class="w-theirs">New</span> <span class="w-theirs">York</span><span>.</span> <span>I</span> <span>was</span> <span>there</span><span>.</span> <span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>It</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span> <span class="w-theirs">in</span> <span class="w-theirs">New</span> <span class="w-theirs">York</span><span>.</span></li>
+    <li><span class="meta">30% everyone's New York · order 2</span><span>It</span> <span>was</span> <span class="w-theirs">just</span> <span class="w-theirs">another</span> <span class="w-theirs">day</span> <span class="w-theirs">in</span> <span>the</span> <span class="w-theirs">city</span> <span class="w-theirs">lights</span> <span class="w-theirs">were</span> <span class="w-theirs">all</span> <span class="w-theirs">around</span> <span class="w-theirs">me</span><span>.</span> <span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>a</span> <span class="w-theirs">cozy</span> <span>cafe</span> <span class="w-theirs">in</span> <span>the</span> <span class="w-theirs">West</span> <span class="w-theirs">Village</span><span>.</span> <span>Milly</span> <span>was</span> <span>there</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span><span>.</span></li>
+    <li><span class="meta">70% everyone's New York · order 2</span><span>I</span> <span>still</span> <span>remember</span> <span>the</span> <span>smell</span> <span>of</span> <span>coffee</span> <span class="w-theirs">from</span> <span class="w-theirs">every</span> <span class="w-theirs">deli</span><span>.</span> <span>I</span> <span>still</span> <span>remember</span> <span>the</span> <span class="w-theirs">sound</span> <span>of</span> <span>the</span> <span class="w-theirs">Empire</span> <span class="w-theirs">State</span> <span class="w-theirs">Building</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>a</span> <span class="w-theirs">cozy</span> <span>cafe</span> <span class="w-theirs">in</span> <span>the</span> <span class="w-theirs">West</span> <span class="w-theirs">Village</span><span>.</span> <span>I</span> <span>was</span> <span>at</span> <span>ruby's</span> <span>cafe</span><span>.</span> <span>It</span> <span>was</span> <span class="w-theirs">one</span> <span>of</span> <span class="w-theirs">those</span> <span class="w-theirs">perfect</span> <span class="w-theirs">days</span> <span class="w-theirs">in</span> <span class="w-theirs">New</span> <span class="w-theirs">York</span><span>.</span></li>
+    <li><span class="meta">100% everyone's New York · order 1</span><span>I</span> <span>was</span> <span>at</span> <span>the</span> <span class="w-theirs">city</span> <span class="w-theirs">lights</span> <span class="w-theirs">were</span> <span class="w-theirs">all</span> <span class="w-theirs">around</span> <span class="w-theirs">me</span><span>.</span> <span>I</span> <span>still</span> <span>remember</span> <span>the</span> <span class="w-theirs">city</span> <span class="w-theirs">lights</span> <span class="w-theirs">were</span> <span class="w-theirs">all</span> <span class="w-theirs">around</span> <span class="w-theirs">me</span><span>.</span> <span>It</span> <span>was</span> <span class="w-theirs">one</span> <span>of</span> <span>coffee</span> <span class="w-theirs">from</span> <span class="w-theirs">every</span> <span class="w-theirs">deli</span><span>.</span> <span>Milly</span> <span>was</span> <span>at</span> <span>a</span> <span class="w-theirs">good</span> <span class="w-theirs">friend</span><span>.</span> <span>It</span> <span>was</span> <span>a</span> <span class="w-theirs">good</span> <span class="w-theirs">friend</span><span>.</span></li>
+  </ul>
+
+  <h2>What I discovered</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>What it can do</th><th>Where it falls short</th><th>What it means for the project</th></tr>
+    <tr>
+      <td>It recombines my own words into sentences that feel <i>almost</i> like mine, which is close to how recalling changes a memory. At a high mix, the city's clichés slowly take over the sentences.</td>
+      <td>A single memory is far too short. At 0% with two-word chains it mostly copies my sentences back, sometimes twice. With one-word chains it breaks: "Milly was a sunny summer afternoon." "Milly was at a good friend." It cannot tell a place from a person or a smell, so it changes things at random, not one detail at a time, and it can loop ("the smell of the smell of the smell of fresh bagels").</td>
+      <td>The idea of personal words being replaced by everyone's words became the button <i>make it relatable</i>. But I need control: one visible change per click, of the same kind. So I moved to generative grammar (RiTa) for replacing, part-of-speech rules for erasing, and a local model for adding.</td>
+    </tr>
+  </table>
+  </div>
+
+  <h2>Code</h2>
+  <p>The whole chain, as it runs on this page:</p>
+  <pre id="code"></pre>
+
+  <h2>Source text: everyone's New York</h2>
+  <p class="legend">Written by me as a stand-in for tourism copy and postcard captions. A later version could use a real collection of texts (Week 13: retrieval).</p>
+  <pre id="corpus-text"></pre>
+</main>
+
+<script id="markov">
+// everyone's New York: hand-written postcard and caption language
+const CITY = `It was a golden afternoon in the city. I was at a cozy cafe in the West Village.
+The skyline was glowing in the distance. I still remember the smell of fresh bagels on the corner.
+A yellow cab was passing by. My body felt light and free in the city that never sleeps.
+It was one of those perfect days in New York. I was at a little park in Brooklyn with a good friend.
+I still remember the sound of the subway below. The city lights were all around me.
+It was a magical night in Manhattan. My heart felt full in the city of dreams.
+I was at the top of the Empire State Building. I still remember the smell of coffee from every deli.
+Everyone was there. It was just another day in the city. Only in New York.`;
+
+function tokenize(text) {
+  return text.replace(/\s+/g, " ").match(/[A-Za-z']+|[.,!?]/g) || [];
+}
+// table: "previous word(s)" -> list of next words (repeats keep the odds)
+function buildTable(tokens, order) {
+  const table = {};
+  for (let i = order; i < tokens.length; i++) {
+    const key = tokens.slice(i - order, i).join(" ").toLowerCase();
+    (table[key] = table[key] || []).push(tokens[i]);
+  }
+  return table;
+}
+// the first words of every sentence: where your versions begin
+function openings(tokens, order) {
+  const starts = [];
+  for (let i = 0; i + order <= tokens.length; i++) {
+    if (i === 0 || /[.!?]/.test(tokens[i - 1])) starts.push(tokens.slice(i, i + order));
+  }
+  return starts;
+}
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+function rememberAgain(memory, mix, order) {
+  const mine = tokenize(memory), city = tokenize(CITY);
+  const myTable = buildTable(mine, order), cityTable = buildTable(city, order);
+  const starts = openings(mine, order);
+  const sentences = [];
+  for (let s = 0; s < starts.length; s++) {
+    const words = [...pick(starts)];
+    while (words.length < 22) {
+      const key = words.slice(-order).join(" ").toLowerCase();
+      const useCity = Math.random() < mix;
+      const options = (useCity ? cityTable[key] : myTable[key]) || (useCity ? myTable[key] : cityTable[key]);
+      if (!options) break;
+      const next = pick(options);
+      words.push(next);
+      if (/[.!?]/.test(next)) break;
+    }
+    if (!/[.!?]$/.test(words[words.length - 1])) words.push(".");
+    sentences.push(words);
+  }
+  return sentences;
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// print a version: your words in black, everyone's words in blue
+function render(sentences, memory) {
+  const mineSet = new Set(tokenize(memory).map((w) => w.toLowerCase()));
+  return sentences.map((words) => words.map((w, i) => {
+    const space = i === 0 || /^[.,!?]$/.test(w) ? "" : " ";
+    const cls = /^[.,!?]$/.test(w) || mineSet.has(w.toLowerCase()) ? "" : ' class="w-theirs"';
+    return space + `<span${cls}>${esc(w)}</span>`;
+  }).join("")).join(" ");
+}
+let count = 0;
+$("go").addEventListener("click", () => {
+  const memory = $("memory").value.trim();
+  if (!memory) return;
+  const mix = Number($("mix").value) / 100;
+  const order = Number(document.querySelector("input[name=order]:checked").value);
+  const li = document.createElement("li");
+  li.className = "fresh";
+  li.innerHTML = `<span class="meta">VERSION ${++count} · ${Math.round(mix * 100)}% everyone's New York · order ${order}</span>` +
+    render(rememberAgain(memory, mix, order), memory);
+  $("out").prepend(li);
+});
+$("clear").addEventListener("click", () => { $("out").innerHTML = ""; count = 0; });
+$("mix").addEventListener("input", () => { $("mix-value").textContent = $("mix").value + "%"; });
+$("code").textContent = $("markov").textContent.trim();
+$("corpus-text").textContent = CITY;
+</script>
+</body>
+</html>

@@ -20,6 +20,9 @@ RiTa, Three.js, WebLLM and the fonts load from CDNs, so the site needs internet.
 
 Files: `index.html` (screens), `style.css` (early-web look, printer and print styles), `sketch.js` (all logic and the model connection), `souvenirs.js` + `souvenir-catalog.js` + `img/souvenirs/` (icons picked from the memory's words), `receipt3d.js` (3D fallback souvenirs), `img/liberty.png` (cover statue), `INTRO.md` (project introduction in English and Chinese). Nothing is stored. The site uses no backend, localStorage or cookies.
 
+## Prototype 1 (late submission): Markov chain
+`prototypes/prototype-1-markov.html` is a standalone page made after Week 12 to cover the Markov-chain tool. A word-level Markov chain (order 1 or 2) learns from the visitor's memory and from a small hand-written collection of New York postcard language. A slider sets how often it continues from "everyone's New York". Words from the visitor's memory print in black, words from the postcard text in blue. The page holds its rules, real sample outputs, the full code and a reflection. Its finding (random recombination breaks grammar and changes details at random) is why the final site uses grammar rules and a local model instead.
+
 ## Week 12: three prototypes, one per button
 
 ### 1. CLICK to remember more! (adding): local model
